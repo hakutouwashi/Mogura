@@ -33,7 +33,7 @@ test('each image in a group is chosen once before that group repeats', () => {
 test('title keys switch modes and block starting without selected images', () => {
   const elements = Object.fromEntries(
     ['title-scene', 'title-warning', 'target-name', 'previous-target-name', 'next-target-name',
-      'start-button', 'previous-target', 'next-target', 'title-board']
+      'start-button', 'previous-target', 'next-target', 'title-board', 'title-scoreboard']
       .map(id => [id, {
         hidden: true, disabled: false, textContent: '', listeners: {},
         setAttribute(name, value) { this[name] = value; },
@@ -80,7 +80,6 @@ test('title keys switch modes and block starting without selected images', () =>
       assert.equal(elements['target-name'].textContent, 'さかな');
       assert.equal(elements['next-target-name'].textContent, 'くだもの');
       assert.equal(elements['start-button'].disabled, true);
-      press('Digit2');
       elements['title-board'].listeners.click({ target: {
         closest: () => elements['start-button']
       } });
@@ -104,6 +103,10 @@ test('title keys switch modes and block starting without selected images', () =>
       closest: () => elements['next-target']
     } });
     assert.equal(context.mode, 'fruit');
+    elements['title-scoreboard'].listeners.click();
+    assert.deepEqual(changes, ['PLAYING', 'SCOREBOARD']);
+    press('Digit2');
+    assert.deepEqual(changes, ['PLAYING', 'SCOREBOARD', 'SCOREBOARD']);
   } finally {
     scene.exit();
     globalThis.document = previousDocument;

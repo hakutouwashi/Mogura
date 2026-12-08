@@ -41,30 +41,36 @@ export class TitleScene {
       if (action === 'start') button.disabled = !this.canStart;
       button.setAttribute('aria-label', action === 'start'
         ? `${selected.label}でゲームをはじめる`
-        : `${action === 'previous' ? previous.label : next.label}にきりかえる`);
+        : action === 'scores' ? 'スコアボードを見る'
+          : `${action === 'previous' ? previous.label : next.label}にきりかえる`);
     });
   }
   enter() {
     this.element.hidden = false;
     this.updateSelection();
+    this.onScores = () => this.context.machine.change('SCOREBOARD');
+    document.getElementById('title-scoreboard').addEventListener('click', this.onScores);
     this.onBoardClick = event => {
       const button = event.target.closest('[data-title-action]');
       if (!button || !this.board.contains(button) || button.disabled) return;
       if (button.dataset.titleAction === 'previous') this.select(-1);
       else if (button.dataset.titleAction === 'next') this.select(1);
+      else if (button.dataset.titleAction === 'scores') this.onScores();
       else if (this.canStart) this.context.machine.change('PLAYING');
     };
     this.onKey = event => {
       if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
       if (event.code === 'KeyZ' && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey) {
         event.preventDefault(); this.context.machine.change('OPTIONS');
+      } else if (/^(Digit|Numpad)2$/.test(event.code)) {
+        event.preventDefault(); this.onScores();
       } else if (event.code === 'ArrowLeft' || /^(Digit|Numpad)[147]$/.test(event.code)) {
         event.preventDefault(); this.select(-1);
       } else if (event.code === 'ArrowRight' || /^(Digit|Numpad)[369]$/.test(event.code)) {
         event.preventDefault(); this.select(1);
       } else if (this.canStart &&
-        (['Space', 'Enter'].includes(event.code) || /^(Digit|Numpad)[258]$/.test(event.code)) &&
-        !(['Space', 'Enter'].includes(event.code) && event.target?.closest?.('[data-title-action]'))) {
+        (['Space', 'Enter'].includes(event.code) || /^(Digit|Numpad)[58]$/.test(event.code)) &&
+        !(['Space', 'Enter'].includes(event.code) && event.target?.closest?.('button'))) {
         event.preventDefault(); this.context.machine.change('PLAYING');
       }
     };
@@ -74,6 +80,7 @@ export class TitleScene {
   update() {}
   exit() {
     this.element.hidden = true;
+    document.getElementById('title-scoreboard').removeEventListener('click', this.onScores);
     window.removeEventListener('keydown', this.onKey);
     this.board.removeEventListener('click', this.onBoardClick);
   }

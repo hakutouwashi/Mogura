@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
   <title>もぐらたたき</title>
-  <link rel="stylesheet" href="./assets/6ace21a27aae/css/style.css">
+  <link rel="stylesheet" href="./assets/321d753a214a/css/style.css">
 </head>
 <body>
   <div id="fatal-error" hidden></div>
@@ -15,7 +15,7 @@
       <div class="board-shell title-board-shell">
         <div id="title-board" class="board title-board" role="group" aria-label="スタート画面の9マス操作盤">
           <button class="cell title-cell title-side" type="button" data-title-action="previous"></button>
-          <button class="cell title-cell title-top-cell" type="button" data-title-action="start"></button>
+          <button class="cell title-cell title-top-cell" type="button" data-title-action="scores"></button>
           <button class="cell title-cell title-side" type="button" data-title-action="next"></button>
           <button id="previous-target" class="cell title-cell title-side title-main-cell" type="button" data-title-action="previous"><span class="title-glyph" aria-hidden="true">←</span><span id="previous-target-name" class="title-neighbor-name"></span></button>
           <button class="cell title-cell title-middle title-target-cell" type="button" data-title-action="start"><span class="title-target-caption">叩くもの</span><strong id="target-name" class="title-target-name" aria-live="polite">もぐら</strong></button>
@@ -29,6 +29,7 @@
       <div class="stat score-stat title-spacer" aria-hidden="true"><span class="stat-label">スコア</span><strong>0</strong></div>
     </div>
     <p id="title-warning" class="notice" hidden></p>
+    <button id="title-scoreboard" class="text-button title-scoreboard-button" type="button">スコアボード</button>
   </main>
   <main id="game-scene" class="scene game-scene" hidden>
     <div class="game-layout">
@@ -37,13 +38,23 @@
       <div class="stat score-stat"><span class="stat-label">スコア</span><strong id="score-value">0</strong></div>
     </div>
   </main>
-  <main id="result-scene" class="scene result-scene" aria-label="結果画面。スコア表示後1秒待ってから、クリックかEnterまたはSpaceキーでタイトルへ戻る" tabindex="0" hidden>
-    <div class="result-center"><p class="result-label">今回のスコア</p><h2 id="result-score">0</h2><span class="result-unit">点</span></div>
+  <main id="result-scene" class="scene result-scene" aria-label="結果画面。スコアの表示完了から2秒後に保存し、名前を登録できます" hidden>
+    <div class="result-center"><p class="result-label">今回のスコア</p><h2 id="result-score">0</h2><span class="result-unit">点</span><p id="result-message" role="alert"></p><button id="result-retry" class="primary-button" type="button" hidden>登録を再試行</button>
+      <form id="result-name-form" class="result-name-form" hidden><label for="result-player-name">プレイヤーの名前</label><input id="result-player-name" name="playerName" type="text" maxlength="20" autocomplete="off" required placeholder="名前を入力"><div class="result-name-actions"><button id="result-name-submit" class="primary-button" type="submit">名前を登録</button><button id="result-name-skip" class="text-button" type="button">名前なしで進む</button></div><span class="result-name-spinner" aria-hidden="true"></span></form>
+    </div>
+  </main>
+  <main id="scoreboard-scene" class="scene scoreboard-scene" aria-label="スコアボード" hidden>
+    <div class="scoreboard-panel">
+      <nav id="scoreboard-tabs" class="scoreboard-tabs" aria-label="スコアのモード"><button type="button" data-scoreboard-mode="mole" aria-controls="scoreboard-list">もぐら</button><button type="button" data-scoreboard-mode="fruit" aria-controls="scoreboard-list">くだもの</button><button type="button" data-scoreboard-mode="fish" aria-controls="scoreboard-list">さかな</button></nav>
+      <div id="scoreboard-loading" class="scoreboard-loading" role="status" aria-label="読み込み中" hidden></div>
+      <p id="scoreboard-message" role="status"></p>
+      <ol id="scoreboard-list" class="scoreboard-list"></ol>
+    </div>
   </main>
   <main id="options-scene" class="scene options-scene" hidden>
     <header class="options-header"><div><h2>ゲーム設定</h2><p>変更した設定は次のゲームから反映されます。</p></div><button id="cancel-button" class="text-button">設定を閉じる</button></header>
     <div class="options-panel"><form id="options-form"><div class="options-actions"><button id="reset-button" type="button" class="secondary-button">初期値に戻す</button><button type="submit" class="primary-button">保存して戻る</button></div></form><p id="options-message" role="alert"></p></div>
   </main>
-  <script type="module" src="./assets/6ace21a27aae/js/app.js"></script>
+  <script type="module" src="./assets/321d753a214a/js/app.js"></script>
 </body>
 </html>

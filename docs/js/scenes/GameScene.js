@@ -55,7 +55,7 @@ export class GameScene {
       bus.on('riddle:miss', ({ index }) => this.record(index, -settings.scoreHitOther)),
       bus.on('game:timeup', () => {
         const finalScore = this.score.total;
-        this.context.machine.change('RESULT', { score: finalScore });
+        this.context.machine.change('RESULT', { score: finalScore, mode: this.context.mode, record: true });
       })
     ];
   }

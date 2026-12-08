@@ -2,3 +2,5 @@ node_modules/
 release/
 dist/
 .DS_Store
+scores.json
+sakurai/

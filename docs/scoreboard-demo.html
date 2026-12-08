@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>スコアボード確認用データ</title></head>
+<body><p>各モード50件のダミースコアを読み込んでいます…</p>
+<script type="module">
+  try {
+    const response = await fetch('./demo-scores.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('ダミーデータを取得できませんでした');
+    const demo = await response.json();
+    const key = 'mogura-scores';
+    const current = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(current)) throw new Error('既存のスコア記録が不正です');
+    const realScores = current.filter(entry => !entry.id?.startsWith('demo-score-'));
+    localStorage.setItem(key, JSON.stringify([...realScores, ...demo]));
+    location.replace('./');
+  } catch (error) {
+    document.querySelector('p').textContent = '読み込めませんでした: ' + error.message;
+  }
+</script></body></html>
