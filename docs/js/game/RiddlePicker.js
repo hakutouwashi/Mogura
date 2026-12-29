@@ -25,7 +25,13 @@ export class RiddlePicker {
     if (!this.groups[group].length) return null;
     if (!this.bags[group].length) this.refill(group);
     let bag = this.bags[group];
-    let index = bag.findIndex(item => item.id !== this.lastId && !activeIds.includes(item.id));
+    const available = item => !activeIds.includes(item.id);
+    if (!bag.some(available) && this.groups[group].some(available)) {
+      this.refill(group);
+      bag = this.bags[group];
+    }
+    let index = bag.findIndex(item => available(item) && item.id !== this.lastId);
+    if (index < 0) index = bag.findIndex(available);
     if (index < 0) index = bag.findIndex(item => item.id !== this.lastId);
     if (index < 0) index = 0;
     const [item] = bag.splice(index, 1);

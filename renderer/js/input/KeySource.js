@@ -1,3 +1,8 @@
+export function keyIndex(digit, layout) {
+  return layout === 'phone'
+    ? Math.floor((9 - digit) / 3) * 3 + (digit - 1) % 3 : digit - 1;
+}
+
 export class KeySource {
   constructor(getSettings) { this.getSettings = getSettings; }
   attach(emit) {
@@ -7,9 +12,7 @@ export class KeySource {
       event.preventDefault();
       if (document.activeElement?.classList?.contains('cell')) document.activeElement.blur();
       const digit = Number(event.code.at(-1));
-      const index = this.getSettings().keyLayout === 'phone'
-        ? Math.floor((9 - digit) / 3) * 3 + (digit - 1) % 3 : digit - 1;
-      emit(index);
+      emit(keyIndex(digit, this.getSettings().keyLayout));
     };
     window.addEventListener('keydown', this.handler);
   }

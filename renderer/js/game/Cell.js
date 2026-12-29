@@ -1,5 +1,6 @@
 import { TimerFrame } from '../ui/TimerFrame.js';
 
+const HIT_GRACE_MS = 100;
 const EFFECT_MS = 380;
 const EMPTY_TAP_MS = 130;
 export class Cell {
@@ -9,9 +10,10 @@ export class Cell {
     this.bus = bus;
     this.image = element.querySelector('img');
     this.frame = new TimerFrame(element.querySelector('svg'));
-    this.frame.onComplete = () => this.expire();
+    this.frame.onComplete = now => this.expire(now);
     this.state = 'EMPTY';
     this.riddle = null;
+    this.graceUntil = null;
     this.effectUntil = 0;
     this.tapUntil = 0;
     this.lastClearedAt = -Infinity;
@@ -46,6 +48,7 @@ export class Cell {
     return true;
   }
   hit(now) {
+    if (this.state === 'ACTIVE') this.update(now);
     if (this.state === 'EMPTY') {
       this.tapUntil = now + EMPTY_TAP_MS;
       this.element.classList.remove('tapped');
@@ -53,7 +56,8 @@ export class Cell {
       this.element.classList.add('tapped');
       return false;
     }
-    if (this.state !== 'ACTIVE') return false;
+    const inGrace = this.state === 'GRACE' && now < this.graceUntil;
+    if (this.state !== 'ACTIVE' && !inGrace) return false;
     this.frame.stop();
     this.state = this.riddle.isCorrect ? 'HIT' : 'MISS';
     this.effectUntil = now + EFFECT_MS;
@@ -69,16 +73,28 @@ export class Cell {
       this.element.classList.remove('tapped');
     }
     if (this.state === 'ACTIVE') this.frame.update(now);
-    else if (this.state === 'LOADING') return;
-    else if (this.state !== 'EMPTY' && now >= this.effectUntil) this.reset(now);
+    if (this.state !== 'ACTIVE' && this.state !== 'LOADING') {
+      // Keep fading on the original timeline even after a hit or miss.
+      if (this.graceUntil !== null && !this.image.hidden) {
+        const remaining = Math.max(0, this.graceUntil - now);
+        this.image.style.opacity = String(remaining / HIT_GRACE_MS);
+        this.image.hidden = remaining === 0;
+      }
+      if (this.state === 'GRACE' && now >= this.graceUntil) {
+        this.state = 'EXPIRED';
+        this.bus.emit('riddle:expired', { index: this.index, riddle: this.riddle });
+      }
+      if (this.state !== 'EMPTY' && now >= this.effectUntil) this.reset(now);
+    }
   }
-  expire() {
+  expire(now) {
     if (this.state !== 'ACTIVE') return;
-    this.state = 'EXPIRED';
-    this.effectUntil = performance.now() + EFFECT_MS;
+    this.state = 'GRACE';
+    this.graceUntil = now + HIT_GRACE_MS;
+    this.effectUntil = now + EFFECT_MS;
+    this.image.style.opacity = '1';
     this.element.dataset.state = 'expired';
     this.updateLabel();
-    this.bus.emit('riddle:expired', { index: this.index, riddle: this.riddle });
   }
   showPoints(points) {
     const popup = document.createElement('span');
@@ -93,12 +109,14 @@ export class Cell {
     this.lastClearedAt = now ?? -Infinity;
     this.state = 'EMPTY';
     this.riddle = null;
+    this.graceUntil = null;
     this.effectUntil = 0;
     this.tapUntil = 0;
     this.element.classList.remove('tapped');
     this.element.dataset.state = 'empty';
     this.updateLabel();
     this.image.hidden = true;
+    this.image.style.opacity = '';
     this.image.removeAttribute('src');
     this.element.querySelectorAll('.point-popup').forEach(node => node.remove());
   }

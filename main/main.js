@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRiddles } from './riddleLoader.js';
 import { SettingsStore } from './settingsStore.js';
+import { ScoreStore } from './scoreStore.js';
 import { gameDataRoot } from './gameData.js';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,11 +51,15 @@ if (!app.requestSingleInstanceLock()) {
       platform: process.platform
     });
     const settings = new SettingsStore(path.join(externalRoot, 'settings.json'));
+    const scores = new ScoreStore(path.join(externalRoot, 'scores.json'));
     Menu.setApplicationMenu(null);
     settings.load();
     ipcMain.handle('riddles:get', () => loadRiddles(path.join(externalRoot, 'riddles')));
     ipcMain.handle('settings:get', () => settings.load());
     ipcMain.handle('settings:save', (_event, value) => settings.save(value));
+    ipcMain.handle('scores:get', () => scores.load());
+    ipcMain.handle('scores:add', (_event, value) => scores.add(value));
+    ipcMain.handle('scores:update-name', (_event, id, name) => scores.updateName(id, name));
     ipcMain.on('app:quit', () => app.quit());
     const window = new BrowserWindow({
       fullscreen: !preview, frame: preview, width: 1440, height: 900,

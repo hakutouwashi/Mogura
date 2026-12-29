@@ -1,12 +1,15 @@
 export const defaultSettings = Object.freeze({
-  gameDurationSec: 60,
+  gameDurationSec: 70,
   scoreHitMole: 100,
   scoreHitOther: 50,
-  riddleLifetimeSec: 5,
+  comboBonusInterval: 5,
+  comboBonusPoints: 200,
+  riddleLifetimeSec: 8,
   maxActive: 5,
-  spawnIntervalStartSec: 1.5,
-  spawnIntervalMinSec: 0.3,
-  moleRatioPercent: 60,
+  spawnIntervalStartSec: 7,
+  spawnIntervalMinSec: 0.1,
+  moleRatioStartPercent: 80,
+  moleRatioEndPercent: 65,
   allowNegativeScore: false,
   keyLayout: 'keyboard',
   resultAutoReturnSec: 0,
@@ -16,8 +19,10 @@ export const defaultSettings = Object.freeze({
 const ranges = {
   gameDurationSec: [10, 600], scoreHitMole: [0, 10000],
   scoreHitOther: [0, 10000], riddleLifetimeSec: [0.5, 30],
+  comboBonusInterval: [0, 100], comboBonusPoints: [0, 10000],
   maxActive: [1, 9], spawnIntervalStartSec: [0.1, 10],
-  spawnIntervalMinSec: [0.1, 10], moleRatioPercent: [0, 100],
+  spawnIntervalMinSec: [0.1, 10],
+  moleRatioStartPercent: [0, 100], moleRatioEndPercent: [0, 100],
   resultAutoReturnSec: [0, 60], resultCountUpSec: [0, 5]
 };
 
@@ -29,8 +34,11 @@ export function normalizeSettings(input = {}) {
     if (input[key] === '' || input[key] == null || !Number.isFinite(value)) continue;
     result[key] = Math.max(min, Math.min(max, value));
   }
+  result.comboBonusInterval = Math.round(result.comboBonusInterval);
+  result.comboBonusPoints = Math.round(result.comboBonusPoints);
   result.maxActive = Math.round(result.maxActive);
-  result.moleRatioPercent = Math.round(result.moleRatioPercent);
+  result.moleRatioStartPercent = Math.round(result.moleRatioStartPercent);
+  result.moleRatioEndPercent = Math.round(result.moleRatioEndPercent);
   result.scoreHitMole = Math.round(result.scoreHitMole);
   result.scoreHitOther = Math.round(result.scoreHitOther);
   result.allowNegativeScore = typeof input.allowNegativeScore === 'boolean'

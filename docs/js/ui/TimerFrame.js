@@ -22,7 +22,11 @@ export class TimerFrame {
     this.rect.style.stroke = progress < 0.55 ? 'var(--timer-yellow)'
       : progress < 0.8 ? 'var(--timer-orange)' : 'var(--accent)';
     this.svg.classList.toggle('urgent', progress >= 0.8);
-    if (progress >= 1) { this.running = false; this.onComplete?.(); }
+    const deadline = this.startTime + this.lifetimeMs;
+    if (now >= deadline) {
+      this.running = false;
+      this.onComplete?.(deadline);
+    }
   }
   stop() {
     this.running = false;
