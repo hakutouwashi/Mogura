@@ -43,6 +43,9 @@ const index = readFileSync(path.join(output, 'index.html'), 'utf8')
   .replace('./css/style.css', `./assets/${version}/css/style.css`)
   .replace('./js/app.js', `./assets/${version}/js/app.js`);
 writeFileSync(path.join(output, 'index.html'), index);
+// RawGitHack redirects image requests to GitHub's raw file host.
+const preview = index.replace("img-src 'self'", "img-src 'self' https://raw.githubusercontent.com/hakutouwashi/Mogura/");
+writeFileSync(path.join(output, 'preview.html'), preview);
 mkdirSync(path.join(output, 'riddles'), { recursive: true });
 for (const group of RIDDLE_GROUPS) {
   const source = path.join(root, 'riddles', group);
